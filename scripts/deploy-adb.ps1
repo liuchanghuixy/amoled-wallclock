@@ -30,8 +30,11 @@ chmod 755 /data/adb/service.d/99-amoled-wallclock.sh
 rm -f /data/local/tmp/wallclock_index.html /data/local/tmp/99-amoled-wallclock.sh
 '
 
-# 插电保持常亮（AC/USB/无线充）+ 强制横屏 + 24小时制
+# 插电保持常亮 + 熄屏超时拉至最大值（防止 ACC 断充后 60 秒超时熄屏）+ 彻底禁用锁屏与旧屏保 + 强制横屏 + 24小时制
 settings put global stay_on_while_plugged_in 7
+settings put system screen_off_timeout 2147483647
+settings put secure screensaver_enabled 0
+su -c 'locksettings set-disabled true 2>/dev/null'
 settings put system accelerometer_rotation 0
 settings put system user_rotation 1
 settings put system time_12_24 24

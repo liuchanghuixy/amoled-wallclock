@@ -290,6 +290,22 @@
     elStage.style.transform = `translate(${dx}px, ${dy}px)`;
   }
   setInterval(shiftForBurnIn, BURN_IN_SHIFT_MS);
+
+  // 5. Screen Wake Lock API：防止在 ACC 断充/非充电态下触发系统超时熄屏
+  let wakeLock = null;
+  async function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator) {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      }
+    } catch (_) {}
+  }
+  requestWakeLock();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') requestWakeLock();
+  });
+  setInterval(() => { if (!wakeLock) requestWakeLock(); }, 60 * 1000);
 })();
 </script>
 </body>
